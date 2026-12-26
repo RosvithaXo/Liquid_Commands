@@ -3,9 +3,7 @@ const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './ico
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c =>
-      Promise.all(FILES.map(f => c.add(f).catch(() => {})))
-    )
+    caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {}))))
   );
   self.skipWaiting();
 });
@@ -18,11 +16,10 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Network first; if offline OR the server answers with an error (404/5xx), use the cached copy.
+// Network first; if offline or the server answers with an error, use the cached copy.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
+  if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
